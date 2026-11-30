@@ -180,7 +180,7 @@
     "vite": "^6.4.5",
     "vite-plugin-svgr": "^4.5.0",
     "vite-tsconfig-paths": "^4.2.0",
-    "vitest": "^3.2.6",
+    "vitest": "^4.1.11",
     "webpack": "^5.112.2"
   },
   "resolutions": {
