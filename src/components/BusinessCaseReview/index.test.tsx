@@ -1,4 +1,6 @@
 import React from 'react';
+import { ApolloLink, Observable } from '@apollo/client';
+import { MockedProvider } from '@apollo/client/testing';
 import { render, screen } from '@testing-library/react';
 import {
   businessOwner,
@@ -405,7 +407,12 @@ describe('The Business Case Review Component', () => {
   it('matches the snapshot', async () => {
     const { asFragment } = render(
       <VerboseMockedProvider mocks={[getSystemIntakeContactsQuery()]}>
-        <BusinessCaseReview values={businessCase} />
+        <BusinessCaseReview
+          values={{
+            ...businessCase,
+            businessOwner: { name: 'Outdated business owner' }
+          }}
+        />
       </VerboseMockedProvider>
     );
 
@@ -414,5 +421,31 @@ describe('The Business Case Review Component', () => {
     ).toBeInTheDocument();
 
     expect(asFragment()).toMatchSnapshot();
+  });
+
+  it('shows the sample owner without requesting intake contacts', () => {
+    const request = vi.fn();
+    const link = new ApolloLink(operation => {
+      request(operation.operationName);
+      return new Observable(observer => {
+        observer.next({ data: {} });
+        observer.complete();
+      });
+    });
+
+    render(
+      <MockedProvider link={link}>
+        <BusinessCaseReview
+          values={{
+            ...businessCase,
+            businessOwner: { name: 'Sample business owner' }
+          }}
+          helpArticle
+        />
+      </MockedProvider>
+    );
+
+    expect(screen.getByText('Sample business owner')).toBeInTheDocument();
+    expect(request).not.toHaveBeenCalled();
   });
 });

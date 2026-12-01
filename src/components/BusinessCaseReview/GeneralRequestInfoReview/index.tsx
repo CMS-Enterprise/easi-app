@@ -12,20 +12,26 @@ import { GeneralRequestInfoForm } from 'types/businessCase';
 type GeneralRequestInfoReviewProps = {
   systemIntakeId: string;
   values: GeneralRequestInfoForm;
+  isSample?: boolean;
 };
 
 const GeneralRequestInfoReview = ({
   systemIntakeId,
-  values
+  values,
+  isSample = false
 }: GeneralRequestInfoReviewProps) => {
   const { data } = useGetSystemIntakeContactsQuery({
     variables: {
       id: systemIntakeId
-    }
+    },
+    skip: isSample
   });
 
   // Get business owner from contacts table because we no longer update this through the business case form
   const businessOwner = data?.systemIntakeContacts?.businessOwners[0];
+  const businessOwnerName = isSample
+    ? values.businessOwner.name
+    : businessOwner?.userAccount.commonName;
 
   return (
     <DescriptionList title="General request information">
@@ -44,9 +50,7 @@ const GeneralRequestInfoReview = ({
       <ReviewRow>
         <div>
           <DescriptionTerm term="CMS Business Owner" />
-          <DescriptionDefinition
-            definition={businessOwner?.userAccount.commonName}
-          />
+          <DescriptionDefinition definition={businessOwnerName} />
         </div>
       </ReviewRow>
       <ReviewRow>
