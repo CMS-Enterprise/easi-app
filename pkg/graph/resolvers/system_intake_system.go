@@ -2,11 +2,13 @@ package resolvers
 
 import (
 	"context"
+	"errors"
 
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 
 	"github.com/cms-enterprise/easi-app/pkg/appcontext"
+	"github.com/cms-enterprise/easi-app/pkg/apperrors"
 	"github.com/cms-enterprise/easi-app/pkg/dataloaders"
 	"github.com/cms-enterprise/easi-app/pkg/models"
 	"github.com/cms-enterprise/easi-app/pkg/storage"
@@ -24,12 +26,28 @@ func SystemIntakeSystems(ctx context.Context, systemIntakeID uuid.UUID) ([]*mode
 	for _, v := range siSystems {
 		cedarSystemSummary, err := dataloaders.GetCedarSystemByID(ctx, v.SystemID)
 		if err != nil {
-			appcontext.ZLogger(ctx).Error("unable to retrieve system from cedar", zap.Error(err))
+			// A linked system that CEDAR no longer returns is expected (the dataloader already logs a warning),
+			// so it's skipped without an error-level log. Other errors are real CEDAR failures.
+			var notFoundErr *apperrors.ResourceNotFoundError
+			if !errors.As(err, &notFoundErr) {
+				appcontext.ZLogger(ctx).Error("unable to retrieve system from cedar", zap.Error(err))
+			}
 			continue
 		}
 		systems = append(systems, cedarSystemSummary)
 	}
 	return systems, nil
+}
+
+// SystemIntakeSystemCedarSystem returns the CEDAR system for a linked system, or nil if CEDAR no longer returns it.
+// Returning nil rather than an error keeps a stale link from failing the whole system intake query in the client.
+func SystemIntakeSystemCedarSystem(ctx context.Context, cedarSystemID uuid.UUID) (*models.CedarSystem, error) {
+	cedarSystem, err := dataloaders.GetCedarSystemByID(ctx, cedarSystemID)
+	var notFoundErr *apperrors.ResourceNotFoundError
+	if errors.As(err, &notFoundErr) {
+		return nil, nil
+	}
+	return cedarSystem, err
 }
 
 func CedarSystemLinkedSystemIntakes(ctx context.Context, cedarSystemID uuid.UUID, state models.SystemIntakeState) ([]*models.SystemIntake, error) {

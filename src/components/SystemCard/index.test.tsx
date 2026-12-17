@@ -1,7 +1,10 @@
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { render } from '@testing-library/react';
-import { SystemIntakeFragmentFragment } from 'gql/generated/graphql';
+import {
+  SystemIntakeFragmentFragment,
+  SystemRelationshipType
+} from 'gql/generated/graphql';
 
 import SystemCardTable from './table';
 import SystemCard, { SystemCardProps } from '.';
@@ -109,6 +112,42 @@ describe('System Card Componenet', () => {
 
     // Checks that pagination is not rendered with only one system
     expect(queryAllByTestId('table-pagination')).toEqual([]);
+  });
+
+  it('shows an unavailable card for a linked system missing from CEDAR', async () => {
+    const intakeSystems: SystemIntakeFragmentFragment['systemIntakeSystems'] = [
+      {
+        __typename: 'SystemIntakeSystem',
+        id: 'f6a0f1b4-6f63-4c0b-9b55-9a6c1c0f5e11',
+        systemIntakeID: 'a5689bec-e4cf-4f2b-a7de-72020e8d65be',
+        systemID: '7c2d9c1e-0d2c-4f0a-8f4e-2b9e6f1a3d22',
+        systemRelationshipType: [SystemRelationshipType.PRIMARY_SUPPORT],
+        otherSystemRelationshipDescription: null,
+        cedarSystem: null
+      }
+    ];
+
+    const { getByText, queryByRole } = render(
+      <MemoryRouter
+        initialEntries={[
+          '/it-governance/a5689bec-e4cf-4f2b-a7de-72020e8d65be/additional-information'
+        ]}
+      >
+        <SystemCardTable systems={intakeSystems} />
+      </MemoryRouter>
+    );
+
+    expect(getByText('System no longer available')).toBeInTheDocument();
+    expect(
+      getByText(
+        'This linked system is no longer available in CEDAR, so EASi cannot display its details.'
+      )
+    ).toBeInTheDocument();
+
+    // No link to a system profile that cannot be loaded
+    expect(
+      queryByRole('link', { name: /view system profile/i })
+    ).not.toBeInTheDocument();
   });
 
   it('matches snapshot', async () => {
