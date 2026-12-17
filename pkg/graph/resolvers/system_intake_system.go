@@ -26,7 +26,12 @@ func SystemIntakeSystems(ctx context.Context, systemIntakeID uuid.UUID) ([]*mode
 	for _, v := range siSystems {
 		cedarSystemSummary, err := dataloaders.GetCedarSystemByID(ctx, v.SystemID)
 		if err != nil {
-			appcontext.ZLogger(ctx).Error("unable to retrieve system from cedar", zap.Error(err))
+			// A linked system that CEDAR no longer returns is expected (the dataloader already logs a warning),
+			// so it's skipped without an error-level log. Other errors are real CEDAR failures.
+			var notFoundErr *apperrors.ResourceNotFoundError
+			if !errors.As(err, &notFoundErr) {
+				appcontext.ZLogger(ctx).Error("unable to retrieve system from cedar", zap.Error(err))
+			}
 			continue
 		}
 		systems = append(systems, cedarSystemSummary)
