@@ -16,7 +16,7 @@ const SystemInformation = ({
   const { t: adminT } = useTranslation('admin');
   const { t: linkedSystemsT } = useTranslation('linkedSystems');
 
-  const { id, doesNotSupportSystems, systems, systemIntakeSystems } = request;
+  const { id, doesNotSupportSystems, systemIntakeSystems } = request;
 
   return (
     <div>
@@ -66,7 +66,9 @@ const SystemInformation = ({
       )}
 
       {/* Show systems that are linked */}
-      {systems.length > 0 && <SystemCardTable systems={systemIntakeSystems} />}
+      {systemIntakeSystems.length > 0 && (
+        <SystemCardTable systems={systemIntakeSystems} />
+      )}
       <RelatedRequestsTable requestID={id} type="itgov" />
     </div>
   );

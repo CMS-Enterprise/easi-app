@@ -1877,7 +1877,7 @@ func (r *systemIntakeNoteResolver) Editor(ctx context.Context, obj *models.Syste
 
 // CedarSystem is the resolver for the cedarSystem field.
 func (r *systemIntakeSystemResolver) CedarSystem(ctx context.Context, obj *models.SystemIntakeSystem) (*models.CedarSystem, error) {
-	return dataloaders.GetCedarSystemByID(ctx, obj.SystemID)
+	return SystemIntakeSystemCedarSystem(ctx, obj.SystemID)
 }
 
 // SystemRelationshipType is the resolver for the systemRelationshipType field.
