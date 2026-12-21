@@ -54,8 +54,9 @@ const SystemCardTable = ({ systems }: SystemCardTableProps) => {
           disableGlobalFilter: true,
           Cell: ({ row }: { row: Row<IntakeRow> }) => (
             <SystemCard
-              id={row.original.cedarSystem?.id!}
-              name={row.original.cedarSystem?.name!}
+              unavailable={!row.original.cedarSystem}
+              id={row.original.cedarSystem?.id ?? row.original.systemID}
+              name={row.original.cedarSystem?.name ?? ''}
               description={row.original.cedarSystem?.description!}
               acronym={row.original.cedarSystem?.acronym}
               businessOwnerOrg={row.original.cedarSystem?.businessOwnerOrg}

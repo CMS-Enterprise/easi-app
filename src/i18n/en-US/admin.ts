@@ -7,6 +7,9 @@ const admin = {
   component: 'CMS component owner',
   businessOwner: 'Business Owner',
   viewSystem: 'View system profile',
+  systemUnavailable: 'System no longer available',
+  systemUnavailableDescription:
+    'This linked system is no longer available in CEDAR, so EASi cannot display its details.',
   serviceOrContract: 'Service or contract names',
   contractNumber: 'Contract number',
   contractNumber_plural: 'Contract numbers',
