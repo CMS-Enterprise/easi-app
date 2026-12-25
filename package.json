@@ -45,7 +45,7 @@
     "@types/yup": "^0.29.11",
     "@uswds/uswds": "^3.14.0",
     "apollo-upload-client": "^17.0.0",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "browserslist": "^4.29.4",
     "classnames": "^2.5.1",
     "cross-fetch": "^3.1.5",
